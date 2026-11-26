@@ -1,7 +1,7 @@
 services:
   foundationdb:
     container_name: foundationdb
-    image: foundationdb/foundationdb:7.3.79
+    image: docker.io/foundationdb/foundationdb:7.3.79
     restart: unless-stopped
     entrypoint: ["/usr/bin/tini", "-g", "--", "/var/fdb/scripts/fdb_single.bash"]
     environment:
