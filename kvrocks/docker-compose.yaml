@@ -1,7 +1,7 @@
 services:
   kvrocks:
     container_name: kvrocks
-    image: apache/kvrocks:latest
+    image: docker.io/apache/kvrocks:latest
     restart: always
     environment:
       KVROCKS_ADMIN_SECRET: dev

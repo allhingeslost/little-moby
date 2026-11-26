@@ -1,7 +1,7 @@
 services:
   clickhouse:
     container_name: clickhouse
-    image: clickhouse/clickhouse-server
+    image: docker.io/clickhouse/clickhouse-server:latest
     restart: always
     ulimits:
       memlock: -1
