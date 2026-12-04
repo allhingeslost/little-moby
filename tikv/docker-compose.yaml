@@ -1,0 +1,57 @@
+services:
+  pd:
+    container_name: pd
+    image: docker.io/pingcap/pd:v8.5.8
+    restart: always
+    ports:
+      - "2379:2379"
+      - "20160:20160"
+      - "20180:20180"
+    command:
+      - --name=pd
+      - --data-dir=/data/pd
+      - --client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://127.0.0.1:2379
+      - --peer-urls=http://0.0.0.0:2380
+      - --advertise-peer-urls=http://127.0.0.1:2380
+      - --initial-cluster=pd=http://127.0.0.1:2380
+    volumes:
+      - pd_data:/data/pd
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:2379/pd/api/v1/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  tikv:
+    container_name: tikv
+    image: docker.io/pingcap/tikv:v8.5.8
+    restart: always
+    network_mode: "service:pd"
+    depends_on:
+      pd:
+        condition: service_healthy
+    ulimits:
+      nofile:
+        soft: 100000
+        hard: 100000
+    command:
+      - --addr=0.0.0.0:20160
+      - --advertise-addr=127.0.0.1:20160
+      - --status-addr=0.0.0.0:20180
+      - --advertise-status-addr=127.0.0.1:20180
+      - --data-dir=/data/tikv
+      - --pd-endpoints=127.0.0.1:2379
+    volumes:
+      - tikv_data:/data/tikv
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:20180/status"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+volumes:
+  pd_data:
+  tikv_data:
