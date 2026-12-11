@@ -1,0 +1,15 @@
+services:
+  seekdb:
+    container_name: seekdb
+    image: docker.io/oceanbase/seekdb:latest
+    restart: always
+    environment:
+      ROOT_PASSWORD: dev
+      SEEKDB_DATABASE: dev
+    ports:
+      - "2881:2881"
+    volumes:
+      - data:/var/lib/seekdb
+
+volumes:
+  data:
