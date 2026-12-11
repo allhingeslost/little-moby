@@ -1,0 +1,50 @@
+services:
+  silo:
+    container_name: silo
+    image: docker.io/pgsty/silo:latest
+    restart: always
+    environment:
+      MINIO_ROOT_USER: dev
+      MINIO_ROOT_PASSWORD: dev
+    command: server --console-address ":9001" /data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - silo_data:/data
+
+  silo-init:
+    container_name: silo-init
+    image: docker.io/pgsty/mc:latest
+    depends_on:
+      - silo
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc alias set local http://silo:9000 dev dev;
+      /usr/bin/mc mb --ignore-existing local/oceanseek-data;
+      /usr/bin/mc mb --ignore-existing local/oceanseek-log;
+      exit 0;
+      "
+
+  oceanseek:
+    container_name: oceanseek
+    image: docker.io/oceanbase/oceanseek:latest
+    restart: always
+    depends_on:
+      - silo-init
+    environment:
+      ROOT_PASSWORD: dev
+      S3_ENDPOINT: "http://silo:9000"
+      S3_ACCESS_KEY: "dev"
+      S3_SECRET_KEY: "dev"
+      S3_DATA_BUCKET: "oceanseek-data"
+      S3_LOG_BUCKET: "oceanseek-log"
+    ports:
+      - "2881:2881"
+      - "2886:2886"
+    volumes:
+      - oceanseek_data:/var/lib/oceanseek
+
+volumes:
+  silo_data:
+  oceanseek_data:
